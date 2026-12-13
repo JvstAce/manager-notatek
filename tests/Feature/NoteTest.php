@@ -3,12 +3,22 @@
 namespace Tests\Feature;
 
 use App\Models\Note;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class NoteTest extends TestCase
 {
     use RefreshDatabase;
+
+    private User $student;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->student = User::factory()->create();
+        $this->actingAs($this->student);
+    }
 
     private function validData(array $overrides = []): array
     {
@@ -27,9 +37,16 @@ class NoteTest extends TestCase
         $this->get('/')->assertRedirect(route('notes.index'));
     }
 
+    public function test_notatka_jest_przypisana_do_zalogowanego_studenta(): void
+    {
+        $this->post(route('notes.store'), $this->validData());
+
+        $this->assertDatabaseHas('notes', ['title' => 'Kolokwium z Algebry', 'user_id' => $this->student->id]);
+    }
+
     public function test_lista_notatek_wyswietla_sie(): void
     {
-        Note::create($this->validData(['title' => 'Notatka testowa']));
+        $this->student->notes()->create($this->validData(['title' => 'Notatka testowa']));
 
         $this->get(route('notes.index'))
             ->assertStatus(200)
@@ -74,7 +91,7 @@ class NoteTest extends TestCase
 
     public function test_mozna_zobaczyc_szczegoly_notatki(): void
     {
-        $note = Note::create($this->validData(['title' => 'Szczegolowa notatka']));
+        $note = $this->student->notes()->create($this->validData(['title' => 'Szczegolowa notatka']));
 
         $this->get(route('notes.show', $note))
             ->assertStatus(200)
@@ -84,7 +101,7 @@ class NoteTest extends TestCase
 
     public function test_mozna_zaktualizowac_notatke(): void
     {
-        $note = Note::create($this->validData());
+        $note = $this->student->notes()->create($this->validData());
 
         $response = $this->put(route('notes.update', $note), $this->validData([
             'title'    => 'Zmieniony tytul',
@@ -103,7 +120,7 @@ class NoteTest extends TestCase
 
     public function test_mozna_usunac_notatke(): void
     {
-        $note = Note::create($this->validData());
+        $note = $this->student->notes()->create($this->validData());
 
         $response = $this->delete(route('notes.destroy', $note));
 
@@ -114,8 +131,8 @@ class NoteTest extends TestCase
 
     public function test_wyszukiwanie_po_tytule_filtruje_wyniki(): void
     {
-        Note::create($this->validData(['title' => 'Algebra liniowa']));
-        Note::create($this->validData(['title' => 'Programowanie w PHP']));
+        $this->student->notes()->create($this->validData(['title' => 'Algebra liniowa']));
+        $this->student->notes()->create($this->validData(['title' => 'Programowanie w PHP']));
 
         $this->get(route('notes.index', ['search' => 'Algebra']))
             ->assertStatus(200)
@@ -125,8 +142,8 @@ class NoteTest extends TestCase
 
     public function test_filtrowanie_po_przedmiocie_filtruje_wyniki(): void
     {
-        Note::create($this->validData(['title' => 'Notatka mat', 'subject' => 'Matematyka']));
-        Note::create($this->validData(['title' => 'Notatka fiz', 'subject' => 'Fizyka']));
+        $this->student->notes()->create($this->validData(['title' => 'Notatka mat', 'subject' => 'Matematyka']));
+        $this->student->notes()->create($this->validData(['title' => 'Notatka fiz', 'subject' => 'Fizyka']));
 
         $this->get(route('notes.index', ['subject' => 'Fizyka']))
             ->assertStatus(200)

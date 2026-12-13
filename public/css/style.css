@@ -403,3 +403,21 @@ textarea {
         margin-bottom: 4px;
     }
 }
+
+/* --- Wersja 1.1: konta, logowanie, panel administratora, stronicowanie --- */
+.navbar-user { color: #ecf0f1; font-size: 0.85rem; opacity: 0.85; }
+.auth-card { max-width: 420px; margin: 2rem auto; }
+.auth-card h1 { margin-bottom: 1rem; font-size: 1.5rem; }
+.btn-block { width: 100%; }
+.auth-switch { margin-top: 1rem; text-align: center; font-size: 0.9rem; }
+.list-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.pagination { display: flex; gap: 0.25rem; }
+.page-link { padding: 0.3rem 0.65rem; border: 1px solid #bdc3c7; border-radius: 4px; text-decoration: none; color: #2980b9; background: #fff; font-size: 0.9rem; }
+.page-link.active { background: #2980b9; color: #fff; border-color: #2980b9; }
+.page-link.disabled { color: #aaa; }
+.block-form { display: inline-flex; gap: 0.3rem; }
+.block-form input { padding: 0.25rem 0.4rem; font-size: 0.85rem; border: 1px solid #bdc3c7; border-radius: 4px; width: 11rem; }
+.error-page { max-width: 520px; margin: 4rem auto; text-align: center; }
+.error-code { font-size: 3rem; font-weight: 700; color: #95a5a6; margin: 0; }
+.error-page h1 { margin: 0.5rem 0 1rem; }
+.error-page .btn { margin-top: 1rem; }

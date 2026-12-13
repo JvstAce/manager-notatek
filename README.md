@@ -1,201 +1,95 @@
 # 📒 Manager Notatek Studenta
 
-Prosta aplikacja webowa do zarządzania notatkami studenckimi, napisana w **Laravel 13** z bazą **SQLite**. Pozwala dodawać notatki z przedmiotem, priorytetem, terminem i statusem, a także **załączać do nich pliki** (np. własne notatki w PDF) do pobrania.
+Aplikacja webowa, w której student zapisuje notatki przypisane do przedmiotów (z priorytetem, statusem i terminem), dołącza do nich pliki i szybko je odnajduje dzięki wyszukiwaniu i filtrom. Każdy student widzi wyłącznie własne notatki, a administrator może blokować konta naruszające zasady.
 
-Projekt demonstruje: wzorzec **MVC**, **routing**, **kontrolery**, **modele Eloquent**, **migracje**, **relacje 1:N**, **walidację**, **CRUD**, **upload plików** oraz **testy automatyczne**.
-
----
-
-## ✨ Funkcjonalności
-
-- ✅ Lista notatek (posortowana od najnowszych)
-- ✅ Dodawanie, edycja, usuwanie i podgląd notatki (pełny CRUD)
-- ✅ Priorytet: niski / średni / wysoki (kolorowe badge)
-- ✅ Status: aktywna / zakończona (kolorowe badge)
-- ✅ Termin (np. data kolokwium lub oddania zadania)
-- ✅ Wyszukiwanie po tytule
-- ✅ Filtrowanie po przedmiocie, priorytecie i statusie
-- ✅ **Załączniki** — wgrywanie wielu plików do notatki i pobieranie ich
-- ✅ Komunikaty o sukcesie i walidacja danych z polskimi komunikatami
+**Wersja:** 1.1.0 · **Zmiany:** [CHANGELOG.md](CHANGELOG.md) · **Licencja:** MIT
+**Dokumentacja projektowa:** Część 1 (wymagania), Część 2 (architektura), Część 3 (testy, wdrożenie, utrzymanie).
 
 ---
 
-## 🛠️ Technologie
+## ⚡ Szybki start (5 minut)
 
-| Element | Wersja / opis |
-|---------|---------------|
-| PHP | 8.2+ (testowane na 8.5) |
-| Laravel | 13.x |
-| Baza danych | SQLite (lokalny plik) |
-| Frontend | Blade + czysty CSS (bez frameworków JS) |
-| Testy | PHPUnit (SQLite in-memory) |
-
----
-
-## 📋 Wymagania
-
-- **PHP 8.2+** z włączonymi rozszerzeniami: `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `tokenizer`
-- **Composer**
-
-> Jak sprawdzić włączone rozszerzenia: `php -m`. Brakujące włącza się w `php.ini`, odkomentowując linie `extension=nazwa`.
-
----
-
-## 🚀 Instalacja
+Wymagania: **PHP 8.3–8.5** z rozszerzeniami `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `intl` oraz **Composer 2**. Node.js nie jest potrzebny.
 
 ```bash
-# 1. Wejdź do katalogu projektu
+git clone https://github.com/JvstAce/manager-notatek.git
 cd manager-notatek
-
-# 2. Zainstaluj zależności
 composer install
-
-# 3. Skopiuj plik środowiskowy i wygeneruj klucz aplikacji
-#    (jeśli plik .env już istnieje, pomiń pierwszą linię)
-cp .env.example .env
+cp .env.example .env                 # Windows (PowerShell): Copy-Item .env.example .env
 php artisan key:generate
-
-# 4. Utwórz plik bazy SQLite
-#    Windows PowerShell:
-New-Item -ItemType File database/database.sqlite
-#    Linux / macOS:
-#    touch database/database.sqlite
-
-# 5. Uruchom migracje i wypełnij bazę przykładowymi notatkami
+touch database/database.sqlite       # Windows (PowerShell): New-Item -ItemType File database/database.sqlite
 php artisan migrate --seed
-```
-
-W pliku `.env` połączenie z bazą powinno wyglądać tak:
-
-```env
-DB_CONNECTION=sqlite
-```
-
-(pozostałe linie `DB_*` mogą być zakomentowane — Laravel użyje pliku `database/database.sqlite`).
-
----
-
-## ▶️ Uruchomienie
-
-```bash
 php artisan serve
 ```
 
-Następnie otwórz w przeglądarce:
+Otwórz **http://127.0.0.1:8000** i zaloguj się jednym z kont demonstracyjnych:
+
+| Rola | E-mail | Hasło |
+|------|--------|-------|
+| Student (4 notatki) | `kasia@example.com` | `Haslo123!` |
+| Student (1 notatka) | `michal@example.com` | `Haslo123!` |
+| Administrator | `admin@example.com` | `Haslo123!` |
+
+> Konta demo tworzy `DatabaseSeeder` – **tylko lokalnie**. W środowisku produkcyjnym seeder odmawia działania, a administratora tworzy się komendą `php artisan user:create-admin <email>`.
+
+## ✅ Jak sprawdzić, że aplikacja działa
+
+1. `curl -I http://127.0.0.1:8000/up` → odpowiedź `HTTP/1.1 200 OK` (wbudowany health check).
+2. Wejście na http://127.0.0.1:8000 bez logowania przekierowuje na stronę **Zaloguj się**.
+3. Po zalogowaniu jako `kasia@example.com` widać listę **4 notatek** („Liczba notatek: 4 (strona 1 z 1)”).
+4. Po zalogowaniu jako `michal@example.com` notatek Kasi **nie widać**, a wejście na adres jej notatki (np. `/notes/1`) daje stronę **403 „Brak dostępu do tego zasobu.”**.
+5. `php artisan test` → **52 testy zaliczone** (ok. 3 s, baza SQLite w pamięci – nie zmienia Twojej bazy).
+
+## 🧰 Najczęstsze problemy
+
+| Objaw | Przyczyna | Rozwiązanie |
+|-------|-----------|-------------|
+| `composer install`: *your php version does not satisfy that requirement* | PHP starszy niż 8.3 | Zainstaluj PHP 8.3+ i sprawdź `php -v`. |
+| *could not find driver* przy `migrate` | brak rozszerzenia `pdo_sqlite` | Ubuntu: `sudo apt install php8.3-sqlite3`; Windows: odkomentuj `extension=pdo_sqlite` i `extension=sqlite3` w `php.ini`. |
+| *Database file at path [...] does not exist* | nie utworzono pliku bazy | `touch database/database.sqlite` (krok 6 szybkiego startu). |
+| *No application encryption key has been specified* | pusty `APP_KEY` | `php artisan key:generate`. |
+| *Please provide a valid cache path* | brak katalogów `storage/framework/*` (np. ręcznie skopiowany projekt) | `mkdir -p storage/framework/{cache/data,sessions,views} storage/app/private` |
+| *419 – Sesja wygasła* po wysłaniu formularza | wygasła sesja lub zmieniony `APP_KEY` | Odśwież stronę (F5) i wyślij formularz ponownie. |
+| *Zbyt wiele prób. Spróbuj ponownie za X min.* | 5 błędnych haseł dla adresu e-mail | Poczekaj 15 min albo lokalnie: `php artisan cache:clear`. |
+| Plik nie wgrywa się (bez komunikatu) | limit PHP mniejszy niż 10 MB | W `php.ini`: `upload_max_filesize = 10M`, `post_max_size = 64M`. |
+
+## 🗂️ Struktura projektu
 
 ```
-http://127.0.0.1:8000
+app/
+  Console/Commands/     komendy: user:create-admin, notes:assign-owner, attachments:move-to-private, audit:prune
+  Http/Controllers/     NoteController, AttachmentController, Auth/*, Admin/UserController
+  Http/Middleware/      EnsureAccountActive (account.active), EnsureRole (role:student|admin)
+  Models/               User, Note, Attachment, AccountBlock, AuditLog
+  Policies/             NotePolicy, AttachmentPolicy – kto może czytać i zmieniać notatki
+  Services/             AuditLogger, AccountBlockService
+database/migrations/    schemat bazy (zgodny z ERD w Części 2)
+resources/views/        widoki Blade (notes, auth, admin, errors)
+routes/web.php          trasy HTTP (API-01 … API-22, Część 2 rozdz. 6)
+routes/console.php      harmonogram zadań (audit:prune)
+storage/app/private/    załączniki – NIE są dostępne z internetu
+tests/Feature/          52 testy funkcjonalne
 ```
 
-Strona główna przekieruje na listę notatek (`/notes`). Serwer zatrzymasz skrótem `Ctrl + C`.
+## 🛠️ Przydatne komendy
 
----
+| Komenda | Do czego służy |
+|---------|----------------|
+| `php artisan test` | uruchamia wszystkie testy |
+| `php artisan migrate:fresh --seed` | czyści lokalną bazę i ładuje dane demo od nowa |
+| `php artisan user:create-admin admin@uczelnia.pl` | tworzy administratora (hasło podawane interaktywnie, min. 12 znaków) |
+| `php artisan schedule:work` | lokalnie uruchamia harmonogram zadań (w produkcji: cron) |
+| `php artisan route:list --except-vendor` | lista tras aplikacji |
+| `php artisan about` | wersje PHP/Laravela, środowisko, sterowniki |
 
-## 🧪 Testy
+## 🚀 Wdrożenie produkcyjne
 
-Projekt zawiera **16 testów automatycznych** (CRUD notatek, walidacja, wyszukiwanie, filtrowanie oraz pełna obsługa załączników). Testy działają na bazie SQLite w pamięci — **nie ruszają Twojej lokalnej bazy**.
+Środowisko docelowe: Ubuntu 24.04 LTS, Nginx + PHP-FPM 8.3, PostgreSQL 16, cron, supervisor. Pełna procedura z weryfikacją i wycofaniem wersji (rollback): **Część 3 dokumentacji, rozdz. 6**. Najważniejsze różnice względem środowiska lokalnego: `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql`, `SESSION_SECURE_COOKIE=true`, `LOG_STACK=daily`.
 
-```bash
-php artisan test
-```
+## 🐞 Zgłaszanie problemów
 
-Pliki testów:
-- `tests/Feature/NoteTest.php` — operacje na notatkach
-- `tests/Feature/AttachmentTest.php` — upload, pobieranie i usuwanie plików
+Zgłoszenia przez **GitHub Issues** tego repozytorium: opisz kroki, oczekiwany i faktyczny wynik, wersję (stopka strony lub `CHANGELOG.md`), przeglądarkę oraz fragment `storage/logs/laravel.log` z chwili błędu – **bez haseł i danych osobowych**. Problemy bezpieczeństwa zgłaszaj bezpośrednio autorowi (nie w publicznym zgłoszeniu).
 
----
+## 👤 Autor
 
-## 🗂️ Struktura projektu (kluczowe pliki)
-
-```
-manager-notatek/
-├── app/
-│   ├── Http/Controllers/
-│   │   ├── NoteController.php          # CRUD notatek + obsługa uploadu
-│   │   └── AttachmentController.php    # pobieranie i usuwanie plików
-│   └── Models/
-│       ├── Note.php                    # model notatki (hasMany attachments)
-│       └── Attachment.php              # model załącznika (belongsTo note)
-├── database/
-│   ├── database.sqlite                 # plik bazy
-│   ├── migrations/
-│   │   ├── ..._create_notes_table.php
-│   │   └── ..._create_attachments_table.php
-│   └── seeders/DatabaseSeeder.php      # przykładowe notatki
-├── public/css/style.css                # style aplikacji
-├── resources/views/
-│   ├── layouts/app.blade.php           # layout + navbar
-│   └── notes/
-│       ├── index.blade.php             # lista + filtry + wyszukiwarka
-│       ├── create.blade.php
-│       ├── edit.blade.php
-│       ├── show.blade.php
-│       └── _form.blade.php             # wspólny formularz (partial)
-├── routes/web.php                      # routing
-└── tests/Feature/                      # testy automatyczne
-```
-
----
-
-## 🧱 Model danych
-
-### Tabela `notes`
-| Pole | Typ | Opis |
-|------|-----|------|
-| id | bigint | klucz główny |
-| title | string | tytuł |
-| subject | string | przedmiot |
-| content | text (null) | treść |
-| priority | enum | `niski` / `sredni` / `wysoki` |
-| due_date | date (null) | termin |
-| status | enum | `aktywna` / `zakonczona` |
-| created_at / updated_at | timestamp | znaczniki czasu |
-
-### Tabela `attachments` (relacja 1:N — notatka ma wiele załączników)
-| Pole | Typ | Opis |
-|------|-----|------|
-| id | bigint | klucz główny |
-| note_id | bigint (FK) | powiązana notatka (kasowanie kaskadowe) |
-| original_name | string | oryginalna nazwa pliku |
-| path | string | ścieżka pliku na dysku `public` |
-| mime_type | string (null) | typ MIME |
-| size | bigint (null) | rozmiar w bajtach |
-
----
-
-## 📎 Jak działają załączniki
-
-- Pliki są zapisywane w `storage/app/public/attachments/` pod losowymi nazwami (bezpieczeństwo), a pobierane pod oryginalną nazwą.
-- Pobieranie odbywa się przez kontroler (`Storage::download`), więc **nie trzeba** uruchamiać `php artisan storage:link`.
-- Dozwolone formaty: `pdf, doc(x), xls(x), ppt(x), txt, jpg, png, gif, zip, rar`. Limit: **10 MB / plik**.
-- Usunięcie notatki kasuje też wszystkie jej pliki (z bazy i z dysku).
-
----
-
-## ❗ Najczęstsze problemy
-
-| Problem | Rozwiązanie |
-|---------|-------------|
-| `could not find driver` | Włącz `extension=pdo_sqlite` i `extension=sqlite3` w `php.ini` |
-| `database file does not exist` | Utwórz plik `database/database.sqlite` |
-| `no such table: notes` | Uruchom `php artisan migrate` |
-| `419 Page Expired` przy zapisie | Brak `@csrf` w formularzu (w projekcie jest wszędzie dodany) |
-| Biała strona / 500 po edycji `.env` | `php artisan config:clear` i `php artisan cache:clear` |
-| Port 8000 zajęty | `php artisan serve --port=8001` |
-
----
-
-## 🔮 Pomysły na wersję 2.0
-
-- Logowanie użytkowników (Laravel Breeze) i przypisanie notatek do konta
-- Kategorie/przedmioty jako osobna tabela z relacją
-- Paginacja listy notatek
-- Miniatury dla załączników graficznych
-- Powiadomienia e-mail o zbliżających się terminach
-- Eksport notatek do PDF / CSV
-
----
-
-## 📄 Licencja
-
-Projekt edukacyjny (studencki). Możesz go dowolnie wykorzystywać i modyfikować.
+Bartosz Jojko – Akademia Śląska, Informatyka (Aplikacje Mobilne i Platformy Internetowe), seminarium projektowe 2026.
