@@ -69,6 +69,20 @@ class AttachmentTest extends TestCase
         $this->assertDatabaseCount('attachments', 0);
     }
 
+    public function test_walidacja_odrzuca_plik_wiekszy_niz_10_mb(): void
+    {
+        Storage::fake('local');
+
+        $file = UploadedFile::fake()->create('duzy-skan.pdf', 10241, 'application/pdf'); // 10 MB + 1 KB
+
+        $response = $this->post(route('notes.store'), $this->validData(['attachments' => [$file]]));
+
+        $response->assertSessionHasErrors(['attachments.0' => 'Każdy plik może mieć maksymalnie 10 MB.']);
+        $this->assertDatabaseCount('notes', 0);
+        $this->assertDatabaseCount('attachments', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_mozna_pobrac_zalacznik(): void
     {
         Storage::fake('local');

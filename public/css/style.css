@@ -421,3 +421,14 @@ textarea {
 .error-code { font-size: 3rem; font-weight: 700; color: #95a5a6; margin: 0; }
 .error-page h1 { margin: 0.5rem 0 1rem; }
 .error-page .btn { margin-top: 1rem; }
+
+/* RNF-07: pasek nawigacji zawija się na wąskich ekranach (błąd wykryty testem TC-UI-03, 360 px) */
+.navbar-inner { flex-wrap: wrap; gap: 8px 16px; }
+.navbar-links { flex-wrap: wrap; }
+@media (max-width: 700px) {
+    .navbar-brand { font-size: 1.05rem; }
+    .navbar-links { gap: 8px 12px; width: 100%; }
+    .navbar-user { flex-basis: 100%; order: 10; overflow-wrap: anywhere; }
+    .block-form { flex-wrap: wrap; }
+    .block-form input { width: 100%; }
+}
