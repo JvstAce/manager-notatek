@@ -19,7 +19,7 @@ class PruneAuditLogs extends Command
         $months = max(1, (int) $this->option('months'));
         $deleted = AuditLog::where('created_at', '<', now()->subMonths($months))->delete();
 
-        $this->info("Usunięto {$deleted} wpisów starszych niż {$months} mies.");
+        $this->info("Usunięto wpisy starsze niż {$months} mies. Liczba usuniętych wpisów: {$deleted}.");
 
         return self::SUCCESS;
     }

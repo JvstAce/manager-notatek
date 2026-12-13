@@ -26,7 +26,7 @@ class AssignNotesOwner extends Command
         }
 
         $count = Note::whereNull('user_id')->update(['user_id' => $user->id]);
-        $this->info("Przypisano {$count} notatek do {$user->email}.");
+        $this->info("Przypisano notatki do {$user->email}. Liczba notatek: {$count}.");
 
         return self::SUCCESS;
     }
