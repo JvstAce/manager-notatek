@@ -32,7 +32,8 @@ echo "[backup] baza $DB_DATABASE -> $TARGET/baza.dump"
 pg_dump -h "${DB_HOST:-127.0.0.1}" -p "${DB_PORT:-5432}" -U "$DB_USERNAME" -Fc "$DB_DATABASE" -f "$TARGET/baza.dump"
 
 echo "[backup] załączniki -> $TARGET/pliki.tar.gz"
-tar -czf "$TARGET/pliki.tar.gz" -C "$APP_DIR/storage/app" private public
+DIRS=(); for d in private public; do [ -d "$APP_DIR/storage/app/$d" ] && DIRS+=("$d"); done   # w wersji 1.0 brak katalogu private
+tar -czf "$TARGET/pliki.tar.gz" -C "$APP_DIR/storage/app" "${DIRS[@]}"
 
 # Wersja aplikacji i sumy kontrolne – do weryfikacji kopii przed odtworzeniem
 git -C "$APP_DIR" describe --tags --always > "$TARGET/wersja.txt" 2>/dev/null || echo "nieznana" > "$TARGET/wersja.txt"

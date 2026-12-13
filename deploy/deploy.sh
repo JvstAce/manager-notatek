@@ -18,9 +18,14 @@ CHECK_URL="${APP_URL_CHECK:-http://127.0.0.1}"
 cd "$APP_DIR"
 PREV="$(git describe --tags --always)"
 
+IN_MAINTENANCE=0
 on_error() {
   echo
-  echo "[deploy] BŁĄD w kroku powyżej. Aplikacja pozostaje w trybie serwisowym."
+  if [ "$IN_MAINTENANCE" = "1" ]; then
+    echo "[deploy] BŁĄD w kroku powyżej. Aplikacja pozostaje w trybie serwisowym."
+  else
+    echo "[deploy] BŁĄD w kroku powyżej – przed włączeniem trybu serwisowego; aplikacja działa w wersji $PREV, ale kod mógł zostać już przełączony – sprawdź: git describe --tags"
+  fi
   echo "[deploy] Wycofanie do $PREV (Część 3, rozdz. 6.5):"
   echo "         git checkout $PREV && composer install --no-dev --optimize-autoloader"
   echo "         php artisan migrate:rollback --step=<liczba nowych migracji> --force   # albo deploy/restore.sh <kopia>"
@@ -50,6 +55,7 @@ composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 echo "[deploy] 5/8 tryb serwisowy i migracje"
 php artisan down --retry=60
+IN_MAINTENANCE=1
 php artisan migrate --pretend --force > "/tmp/migracje_$TAG.txt"   # zapis planowanych zapytań SQL
 php artisan migrate --force
 
@@ -58,6 +64,7 @@ php artisan optimize
 
 echo "[deploy] 7/8 wyjście z trybu serwisowego"
 php artisan up
+IN_MAINTENANCE=0
 
 echo "[deploy] 8/8 weryfikacja"
 CODE="$(curl -s -o /dev/null -w '%{http_code}' "$CHECK_URL/up")"
