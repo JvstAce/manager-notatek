@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\NoteFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Note extends Model
 {
+    /** @use HasFactory<NoteFactory> */
+    use HasFactory;
+
+    /** user_id celowo poza $fillable – właściciela ustawia wyłącznie relacja $user->notes()->create(). */
     protected $fillable = [
         'title',
         'subject',
@@ -19,6 +26,11 @@ class Note extends Model
     protected $casts = [
         'due_date' => 'date',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function attachments(): HasMany
     {

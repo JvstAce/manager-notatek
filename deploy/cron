@@ -1,0 +1,7 @@
+# /etc/cron.d/manager-notatek  (właściciel root, uprawnienia 644)
+# Harmonogram Laravel (audit:prune codziennie 02:30; w wersji 2.0 także reminders:dispatch)
+* * * * * www-data cd /var/www/manager-notatek && php artisan schedule:run >> /dev/null 2>&1
+# Kopia zapasowa bazy i załączników – codziennie 03:00, retencja 30 dni
+0 3 * * * deploy /var/www/manager-notatek/deploy/backup.sh auto >> /var/log/manager-notatek-backup.log 2>&1
+# Monitoring dostępności – co minutę; 3 kolejne błędy = alarm e-mail (rozdz. 7.2)
+* * * * * deploy /var/www/manager-notatek/deploy/healthcheck.sh >> /var/log/manager-notatek-health.log 2>&1

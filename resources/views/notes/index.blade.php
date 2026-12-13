@@ -102,6 +102,9 @@
             </table>
         </div>
 
-        <p class="results-count">Liczba notatek: {{ $notes->count() }}</p>
+        <div class="list-footer">
+            <p class="results-count">Liczba notatek: {{ $notes->total() }} (strona {{ $notes->currentPage() }} z {{ $notes->lastPage() }})</p>
+            {{ $notes->links() }}
+        </div>
     @endif
 @endsection
