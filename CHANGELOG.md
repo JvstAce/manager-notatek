@@ -24,7 +24,7 @@ Identyfikatory RF / RNF / API / ADR odnoszą się do dokumentacji projektowej (c
 - Polskie strony błędów 403, 404, 419, 429, 500, 503 bez szczegółów technicznych.
 - Komendy migracji danych z wersji 1.0: `notes:assign-owner`, `attachments:move-to-private`.
 - Fabryki modeli (`UserFactory`, `NoteFactory`) i seeder z kontami demonstracyjnymi (blokowany w produkcji).
-- 37 nowych testów (łącznie 52): `AuthTest`, `AuthorizationTest`, `AdminTest`, `NoteListTest`, `ConsoleCommandsTest`.
+- 38 nowych testów (łącznie 53): `AuthTest`, `AuthorizationTest`, `AdminTest`, `NoteListTest`, `ConsoleCommandsTest`.
 - `README.md` z instrukcją szybkiego uruchomienia, `.env.example` z opisem zmiennych, ten `CHANGELOG.md`.
 
 ### Zmienione
@@ -37,6 +37,7 @@ Identyfikatory RF / RNF / API / ADR odnoszą się do dokumentacji projektowej (c
 ### Naprawione
 - `composer install` kończył się błędem na PHP 8.3 (Ubuntu 24.04 LTS), bo `composer.lock` zawierał pakiety Symfony 8.1 wymagające PHP ≥ 8.4.1, mimo deklaracji `"php": "^8.3"`.
 - Świeży klon repozytorium kończył się błędem „Please provide a valid cache path”, ponieważ `.gitignore` wykluczał całe katalogi `storage/app/` i `storage/framework/`.
+- Pasek nawigacji nie zawijał się na ekranach o szerokości 360 px (poziome przewijanie o 111 px, RNF-07).
 - Plik prywatny (`local`) mógł być serwowany przez wbudowaną trasę frameworka (`'serve' => true`) – wyłączone.
 
 ### Bezpieczeństwo

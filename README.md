@@ -38,7 +38,7 @@ Otwórz **http://127.0.0.1:8000** i zaloguj się jednym z kont demonstracyjnych:
 2. Wejście na http://127.0.0.1:8000 bez logowania przekierowuje na stronę **Zaloguj się**.
 3. Po zalogowaniu jako `kasia@example.com` widać listę **4 notatek** („Liczba notatek: 4 (strona 1 z 1)”).
 4. Po zalogowaniu jako `michal@example.com` notatek Kasi **nie widać**, a wejście na adres jej notatki (np. `/notes/1`) daje stronę **403 „Brak dostępu do tego zasobu.”**.
-5. `php artisan test` → **52 testy zaliczone** (ok. 3 s, baza SQLite w pamięci – nie zmienia Twojej bazy).
+5. `php artisan test` → **53 testy zaliczone** (ok. 3 s, baza SQLite w pamięci – nie zmienia Twojej bazy).
 
 ## 🧰 Najczęstsze problemy
 
@@ -68,7 +68,7 @@ resources/views/        widoki Blade (notes, auth, admin, errors)
 routes/web.php          trasy HTTP (API-01 … API-22, Część 2 rozdz. 6)
 routes/console.php      harmonogram zadań (audit:prune)
 storage/app/private/    załączniki – NIE są dostępne z internetu
-tests/Feature/          52 testy funkcjonalne
+tests/Feature/          53 testy funkcjonalne
 ```
 
 ## 🛠️ Przydatne komendy
